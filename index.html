@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mesa de Servicio</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body { background:#eef2f7; font-family:Inter, Arial, sans-serif; padding:24px; }
+.contenedor { max-width:1000px; margin:0 auto; }
+.card { border-radius:14px; padding:20px; margin-bottom:20px; box-shadow:0 6px 18px rgba(0,0,0,0.08); background:#fff; }
+.titulo { text-align:center; font-size:32px; font-weight:700; color:#1f2d3d; margin-bottom:18px; }
+.subtitulo { font-weight:700; color:#2f4858; margin-bottom:12px; font-size:19px; }
+.check-list label { display:block; padding:10px; margin:6px 0; border-radius:8px; background:#f7fbff; border:1px solid #e6eefc; cursor:pointer; }
+.check-list label:hover { background:#eef6ff; }
+.total-box { background:#fff7e6; border-left:6px solid #ffb74d; padding:10px; border-radius:8px; font-weight:700; color:#6b4a00; }
+
+.badge-alta { background:#d62828; color:#fff; padding:6px 8px; border-radius:8px; font-weight:600; }
+.badge-media { background:#ffca3a; color:#111; padding:6px 8px; border-radius:8px; font-weight:600; }
+.badge-baja  { background:#2a9d8f; color:#fff; padding:6px 8px; border-radius:8px; font-weight:600; }
+
+.btn-main { background:linear-gradient(90deg,#7ab6ff,#c2a8ff); color:#071022; border:none; border-radius:10px; padding:10px 16px; font-weight:700; }
+
+table { font-size:14px; }
+.table td { vertical-align:middle; }
+.item-box { background:#f1f4f8; padding:6px 8px; margin:3px 0; border-radius:6px; border:1px solid #e0e6ef; font-size:13px; }
+.btn-round { padding:6px 10px; border-radius:50%; font-size:14px; }
+</style>
+</head>
+
+<body>
+<div class="contenedor">
+
+<div class="titulo">Mesa de Servicio</div>
+
+<!-- CLIENTE -->
+<div class="card">
+  <div class="subtitulo">Datos del Cliente</div>
+  <input id="cliCed" class="form-control mt-2" placeholder="Cédula">
+  <input id="cliNom" class="form-control mt-2" placeholder="Nombre">
+  <input id="cliCor" class="form-control mt-2" placeholder="Correo">
+  <input id="cliCon" class="form-control mt-2" placeholder="Contacto (solo números)">
+  <input id="cliDir" class="form-control mt-2" placeholder="Dirección">
+</div>
+
+<!-- EMPLEADO -->
+<div class="card">
+  <div class="subtitulo">Datos del Empleado</div>
+  <input id="empCed" class="form-control mt-2" placeholder="Cédula">
+  <input id="empNom" class="form-control mt-2" placeholder="Nombre">
+  <input id="empCor" class="form-control mt-2" placeholder="Correo">
+  <input id="empCon" class="form-control mt-2" placeholder="Contacto">
+  <input id="empCar" class="form-control mt-2" placeholder="Cargo">
+</div>
+
+<!-- SERVICIOS -->
+<div class="card">
+  <div class="subtitulo">Servicios</div>
+  <div id="servicios" class="check-list">
+    <label><input type="checkbox" value="Mantenimiento Predictivo|20000"> Mantenimiento Predictivo — $20.000</label>
+    <label><input type="checkbox" value="Mantenimiento Preventivo|65000"> Mantenimiento Preventivo — $65.000</label>
+    <label><input type="checkbox" value="Mantenimiento Correctivo Hardware|80000"> Correctivo Hardware — $80.000</label>
+    <label><input type="checkbox" value="Mantenimiento Correctivo Software|80000"> Correctivo Software — $80.000</label>
+    <label><input type="checkbox" value="Office|25000"> Office — $25.000</label>
+    <label><input type="checkbox" value="Controladores|30000"> Controladores — $30.000</label>
+    <label><input type="checkbox" value="Aplicaciones|15000"> Aplicaciones — $15.000</label>
+    <label><input type="checkbox" value="Activadores|20000"> Activadores — $20.000</label>
+    <label><input type="checkbox" value="Capacitacion Hoja Calculo|27000"> Capacitacion Hoja Calculo — $27.000</label>
+    <label><input type="checkbox" value="Capacitacion Access|27000"> Capacitacion Access — $27.000</label>
+    <label><input type="checkbox" value="Capacitacion Basico PC|27000"> Capacitacion Basico PC — $27.000</label>
+  </div>
+</div>
+
+<!-- PIEZAS -->
+<div class="card">
+  <div class="subtitulo">Piezas</div>
+  <div id="piezas" class="check-list">
+    <label><input type="checkbox" value="Teclado|57000"> Teclado — $57.000</label>
+    <label><input type="checkbox" value="Fuente de poder|280000"> Fuente de poder — $280.000</label>
+    <label><input type="checkbox" value="Tarjeta Grafica|750000"> Tarjeta Gráfica — $750.000</label>
+    <label><input type="checkbox" value="Tarjeta Wifi|262992"> Tarjeta Wifi — $262.992</label>
+    <label><input type="checkbox" value="Memoria Ram|950000"> Memoria Ram — $950.000</label>
+    <label><input type="checkbox" value="SSD 512GB|220000"> SSD 512 GB — $220.000</label>
+    <label><input type="checkbox" value="Mouse|29900"> Mouse — $29.900</label>
+  </div>
+
+  <div id="total" class="total-box mt-3">
+    Total Servicios: $0 | Total Piezas: $0 | <span style="color:#cc0000">TOTAL GENERAL: $0</span>
+  </div>
+</div>
+
+<!-- SOLICITUD -->
+<div class="card">
+  <div class="subtitulo">Solicitud</div>
+
+  <label>Fecha de entrada</label>
+  <input id="fechaEntrada" type="date" class="form-control">
+
+  <label class="mt-3">Días pendientes (0–10)</label>
+  <input id="dias" type="number" class="form-control" min="0" max="10" onchange="calculos()">
+
+  <label class="mt-3">Fecha de salida</label>
+  <input id="fechaSalida" class="form-control" disabled>
+
+  <label class="mt-3">Estado</label>
+  <input id="estado" class="form-control" disabled>
+
+  <label class="mt-3">Prioridad</label>
+  <input id="prioridad" class="form-control" disabled>
+
+  <div class="mt-4 d-flex gap-2">
+    <button class="btn-main flex-grow-1" onclick="guardarTicket()">Guardar Ticket</button>
+    <button class="btn btn-outline-secondary" onclick="nuevoTicket()">Nuevo Ticket</button>
+  </div>
+</div>
+
+<!-- TABLA -->
+<div class="card">
+  <div class="subtitulo">Tickets Registrados</div>
+  <div class="table-responsive">
+    <table id="tabla" class="table table-hover align-middle text-center">
+      <thead class="table-dark">
+        <tr>
+          <th>Cliente</th>
+          <th>Empleado</th>
+          <th>Servicios</th>
+          <th>Piezas</th>
+          <th>Días</th>
+          <th>Estado</th>
+          <th>Prioridad</th>
+          <th>Entrada</th>
+          <th>Salida</th>
+          <th>Total</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="ventasTotales" class="total-box mt-3">
+    Ventas Totales: $0
+  </div>
+</div>
+
+<script>
+/* ======================================
+    🔵 CARGA DE LOCALSTORAGE
+====================================== */
+let tickets = JSON.parse(localStorage.getItem("tickets")) || [];
+let clientesGuardados = JSON.parse(localStorage.getItem("clientes")) || {};
+let empleadosGuardados = JSON.parse(localStorage.getItem("empleados")) || {};
+
+/* ======================================
+    🔵 RECONSTRUIR TABLA AL INICIAR
+====================================== */
+window.onload = () => {
+  tickets.forEach((t, i) => agregarFila(t, i));
+  actualizarVentasTotales();
+};
+
+/* ======================================
+    🔵 GUARDAR CLIENTE Y EMPLEADO
+====================================== */
+function guardarClienteEnLocalStorage(){
+  if(!cliCed.value.trim()) return;
+  clientesGuardados[cliCed.value] = { nom: cliNom.value, cor: cliCor.value, con: cliCon.value, dir: cliDir.value };
+  localStorage.setItem("clientes", JSON.stringify(clientesGuardados));
+}
+
+function guardarEmpleadoEnLocalStorage(){
+  if(!empCed.value.trim()) return;
+  empleadosGuardados[empCed.value] = { nom: empNom.value, cor: empCor.value, con: empCon.value, car: empCar.value };
+  localStorage.setItem("empleados", JSON.stringify(empleadosGuardados));
+}
+
+cliCed.addEventListener("input", ()=>{ const c = clientesGuardados[cliCed.value]; if(c){ cliNom.value=c.nom; cliCor.value=c.cor; cliCon.value=c.con; cliDir.value=c.dir; }});
+empCed.addEventListener("input", ()=>{ const e = empleadosGuardados[empCed.value]; if(e){ empNom.value=e.nom; empCor.value=e.cor; empCon.value=e.con; empCar.value=e.car; }});
+
+/* ======================================
+    🔵 CÁLCULOS
+====================================== */
+function calculos(){
+  let d = Number(dias.value || 0);
+  estado.value = d === 0 ? "Cerrado" : "En proceso";
+  prioridad.value = d <= 3 ? "Alta" : d <= 7 ? "Media" : "Baja";
+  calcularSalida();
+  actualizarTotal();
+}
+
+function calcularSalida(){
+  if(!fechaEntrada.value){ fechaSalida.value=""; return; }
+  let dt = new Date(fechaEntrada.value);
+  dt.setDate(dt.getDate() + Number(dias.value || 0));
+  fechaSalida.value = dt.toISOString().split("T")[0];
+}
+
+function actualizarTotal(){
+  let tServ=0, tPiez=0;
+  document.querySelectorAll('#servicios input:checked').forEach(i=> tServ+=Number(i.value.split('|')[1]));
+  document.querySelectorAll('#piezas input:checked').forEach(i=> tPiez+=Number(i.value.split('|')[1]));
+  let total = tServ + tPiez;
+  document.getElementById("total").innerHTML =
+    `Total Servicios: $${tServ.toLocaleString()} | Total Piezas: $${tPiez.toLocaleString()} | <span style='color:#cc0000'>TOTAL GENERAL: $${total.toLocaleString()}</span>`;
+  return { tServ, tPiez, total };
+}
+
+document.addEventListener("change", (e)=>{ if(e.target.closest('#servicios') || e.target.closest('#piezas')) actualizarTotal();});
+
+/* ======================================
+    🔵 GUARDAR TICKET
+====================================== */
+function guardarTicket(){
+  guardarClienteEnLocalStorage();
+  guardarEmpleadoEnLocalStorage();
+
+  const tot = actualizarTotal();
+  const servicios = [...document.querySelectorAll('#servicios input:checked')].map(x=>x.value.split('|')[0]+" — $"+Number(x.value.split('|')[1]).toLocaleString()).join("\n") || "—";
+  const piezas = [...document.querySelectorAll('#piezas input:checked')].map(x=>x.value.split('|')[0]+" — $"+Number(x.value.split('|')[1]).toLocaleString()).join("\n") || "—";
+
+  const ticket = {
+    cliente:{ nom: cliNom.value, ced: cliCed.value, cor: cliCor.value, con: cliCon.value, dir: cliDir.value },
+    empleado:{ nom: empNom.value, ced: empCed.value, cor: empCor.value, con: empCon.value, car: empCar.value },
+    servicios, piezas, dias: dias.value, estado: estado.value, prioridad: prioridad.value,
+    entrada: fechaEntrada.value, salida: fechaSalida.value, tServ: tot.tServ, tPiez: tot.tPiez, total: tot.total
+  };
+
+  tickets.push(ticket);
+  localStorage.setItem("tickets", JSON.stringify(tickets)); // 🔵 GUARDAR PERMANENTE
+
+  agregarFila(ticket, tickets.length-1);
+  actualizarVentasTotales();
+}
+
+/* ======================================
+    🔵 TABLA
+====================================== */
+function badgePrioridad(text){ 
+  if(text==='Alta') return `<span class="badge-alta">Alta</span>`; 
+  if(text==='Media') return `<span class="badge-media">Media</span>`; 
+  return `<span class="badge-baja">Baja</span>`;
+}
+
+function agregarFila(t,i){
+  const tbody = document.querySelector("#tabla tbody");
+  const row = tbody.insertRow();
+  row.insertCell(0).innerText = t.cliente.nom;
+  row.insertCell(1).innerText = t.empleado.nom;
+  row.insertCell(2).innerHTML = (t.servicios||"—").split("\n").map(s=>`<div class='item-box'>${s}</div>`).join("");
+  row.insertCell(3).innerHTML = (t.piezas||"—").split("\n").map(p=>`<div class='item-box'>${p}</div>`).join("");
+  row.insertCell(4).innerText = t.dias;
+  row.insertCell(5).innerText = t.estado;
+  row.insertCell(6).innerHTML = badgePrioridad(t.prioridad);
+  row.insertCell(7).innerText = t.entrada;
+  row.insertCell(8).innerText = t.salida;
+  row.insertCell(9).innerText = "$"+t.total.toLocaleString();
+  row.insertCell(10).innerHTML = `
+    <button class="btn btn-success btn-round" onclick="generarPDF(${i})">📄</button>
+    <button class="btn btn-info btn-round" onclick="enviarWhatsApp(${i})">📲</button>`;
+}
+
+/* ======================================
+    🔵 PDF
+====================================== */
+function generarPDF(i){
+  const t = tickets[i]; 
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+
+  pdf.setFontSize(16); 
+  pdf.text("FACTURA DE SERVICIO",105,15,{align:"center"});
+
+  let y = 30;
+
+  pdf.setFontSize(12); 
+  pdf.text("Datos del Cliente:",14,y); y += 6;
+
+  pdf.setFontSize(10);
+  pdf.text(`Nombre: ${t.cliente.nom}`,14,y); y+=6;
+  pdf.text(`Cédula: ${t.cliente.ced}`,14,y); y+=6;
+  pdf.text(`Correo: ${t.cliente.cor}`,14,y); y+=6;
+  pdf.text(`Contacto: ${t.cliente.con}`,14,y); y+=6;
+  pdf.text(`Dirección: ${t.cliente.dir}`,14,y); y+=10;
+
+  pdf.setFontSize(12);
+  pdf.text("Datos del Empleado:",14,y); y += 6;
+
+  pdf.setFontSize(10);
+  pdf.text(`Nombre: ${t.empleado.nom}`,14,y); y+=6;
+  pdf.text(`Cédula: ${t.empleado.ced}`,14,y); y+=6;
+  pdf.text(`Correo: ${t.empleado.cor}`,14,y); y+=6;
+  pdf.text(`Contacto: ${t.empleado.con}`,14,y); y+=6;
+  pdf.text(`Cargo: ${t.empleado.car}`,14,y); y+=10;
+
+  pdf.setFontSize(12); 
+  pdf.text("Servicios:",14,y); y+=6;
+  pdf.setFontSize(10);
+  pdf.text(pdf.splitTextToSize(t.servicios,180),14,y);
+
+  y += t.servicios.split("\n").length*6 + 8;
+
+  pdf.setFontSize(12); 
+  pdf.text("Piezas:",14,y); y+=6;
+
+  pdf.setFontSize(10);
+  pdf.text(pdf.splitTextToSize(t.piezas,180),14,y);
+
+  y += t.piezas.split("\n").length*6 + 10;
+
+  pdf.setFontSize(14);
+  pdf.text(`TOTAL: $${t.total.toLocaleString()}`,14,y);
+
+  pdf.setFontSize(12); 
+  pdf.text(`Fecha de envío: ${new Date().toISOString().split("T")[0]}`,14,y+10);
+
+  pdf.save("Factura_"+t.cliente.nom.replace(/\s+/g,"_")+".pdf");
+}
+
+/* ======================================
+    🔵 WHATSAPP
+====================================== */
+function enviarWhatsApp(i){
+  const t = tickets[i];
+  let num = t.cliente.con.replace(/\D/g,'');
+  if(num.length===10) num="57"+num;
+
+  const fechaHoy = new Date().toISOString().split("T")[0];
+  const mensaje = `Hola ${t.cliente.nom} 👋\nSu servicio está listo ✔️\nFecha: ${fechaHoy}\nTotal: $${t.total.toLocaleString()}`;
+
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(mensaje),"_blank");
+}
+
+/* ======================================
+    🔵 NUEVO TICKET
+====================================== */
+function nuevoTicket(){
+  document.querySelectorAll('.card input').forEach(i=>{ if(i.type!=='checkbox') i.value="";});
+  document.querySelectorAll('input[type=checkbox]').forEach(cb=> cb.checked=false);
+  document.getElementById("total").innerHTML="Total Servicios: $0 | Total Piezas: $0 | <span style='color:#cc0000'>TOTAL GENERAL: $0</span>";
+}
+
+/* ======================================
+    🔵 VENTAS TOTALES
+====================================== */
+function actualizarVentasTotales(){
+  let suma=0;
+  tickets.forEach(t=> suma+=t.total);
+  document.getElementById("ventasTotales").innerText="Ventas Totales: $"+suma.toLocaleString();
+}
+</script>
+</body>
+</html>
+
